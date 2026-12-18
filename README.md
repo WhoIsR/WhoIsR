@@ -1,22 +1,28 @@
 <p align="center">
-  <img
-    src="./assets/hero-capy.svg"
-    width="100%"
-    alt="WhoIsR animated profile"
-  />
+  <picture>
+    <source
+      type="image/webp"
+      srcset="https://raw.githubusercontent.com/WhoIsR/WhoIsR/main/assets/hero-city.webp"
+    />
+    <img
+      src="https://raw.githubusercontent.com/WhoIsR/WhoIsR/main/assets/hero-city.gif"
+      width="100%"
+      alt="WhoIsR animated profile hero — night city with a web-swinging Spider-Man"
+    />
+  </picture>
 </p>
 
 <p align="center">
   <a href="https://github.com/WhoIsR">
     <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" />
   </a>
-  <a href="https://www.linkedin.com/in/USERNAME-LINKEDIN/">
+  <a href="https://www.linkedin.com/in/radja-satrio-seftiano">
     <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" />
   </a>
-  <a href="https://instagram.com/USERNAME-INSTAGRAM">
+  <a href="https://instagram.com/satrioradja">
     <img src="https://img.shields.io/badge/Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" />
   </a>
-  <a href="mailto:EMAIL-KAMU">
+  <a href="mailto:radjasatrio70@gmail.com">
     <img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" />
   </a>
 </p>

@@ -129,6 +129,19 @@ SKYLINE = [(0, 262, 44, 78), (48, 288, 34, 52), (86, 250, 30, 90), (120, 276, 52
 WIN_SEED = [(0.2, 0.25), (0.55, 0.35), (0.3, 0.55), (0.7, 0.6), (0.45, 0.75), (0.25, 0.82)]
 
 
+CSS = """<style>
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.95}}
+@keyframes win{0%,100%{opacity:.28}40%{opacity:.85}55%{opacity:.35}72%{opacity:.7}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes glow{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sweep{0%{transform:translateX(-90px)}100%{transform:translateX(660px)}}
+@keyframes shine{0%{transform:translateX(-70px)}100%{transform:translateX(560px)}}
+@keyframes hm{0%,100%{opacity:.45}50%{opacity:1}}
+</style>"""
+
+
 def defs(w, h, extra=""):
     return (f'<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1">'
             f'<stop offset="0" stop-color="#0a1327"/><stop offset="0.55" stop-color="#0d1730"/>'
@@ -142,8 +155,12 @@ def bg(w, h, sky=True, moon=True, seed=0):
         out.append('<g clip-path="url(#cp)">')
         for i, (x, y, r) in enumerate(STARS):
             if x < w - 20 and y < h - 20:
-                out.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#cfe0ff" opacity="{(0.3 + (i * 7) % 5 * 0.09):.2f}"/>')
+                dur = 2.4 + (i % 5) * 0.6
+                delay = -((i * 0.9) % 4)
+                out.append(f'<circle class="st" cx="{x}" cy="{y}" r="{r}" fill="#cfe0ff" opacity="{0.45:.2f}" '
+                           f'style="animation:tw {dur:.1f}s ease-in-out infinite;animation-delay:{delay:.2f}s"/>')
         if moon:
+            out.append(f'<circle cx="{w-56}" cy="42" r="13" fill="#cfdcf5" opacity=".3" style="animation:glow 4s ease-in-out infinite"/>')
             out.append(f'<circle cx="{w-56}" cy="42" r="12" fill="#cfdcf5" opacity=".8" mask="url(#moon)"/>')
         out.append('</g>')
     return "".join(out)
@@ -156,7 +173,7 @@ def moon_def(w):
 
 def skyline(w, h, top):
     out = ['<g clip-path="url(#cp)">']
-    for (x, y, bw, bh) in SKYLINE:
+    for bi, (x, y, bw, bh) in enumerate(SKYLINE):
         if x > w:
             continue
         by = top + (y - 262) * 0.55
@@ -164,14 +181,17 @@ def skyline(w, h, top):
         for k, (fx, fy) in enumerate(WIN_SEED):
             if (x + k * 5) % 3 == 0:
                 continue
-            out.append(f'<rect x="{x + bw * fx:.1f}" y="{by + 7 + (h - by) * fy * 0.55:.1f}" width="2.4" height="3" fill="#fbbf24" opacity=".55"/>')
+            dur = 2.6 + ((bi + k) % 4) * 0.9
+            delay = -(((bi * 7 + k * 3) % 9) * 0.33)
+            out.append(f'<rect class="wn" x="{x + bw * fx:.1f}" y="{by + 7 + (h - by) * fy * 0.55:.1f}" width="2.4" height="3" fill="#fbbf24" opacity=".55" '
+                       f'style="animation:win {dur:.1f}s linear infinite;animation-delay:{delay:.2f}s"/>')
     out.append('</g>')
     return "".join(out)
 
 
 def star_svg(w, h, body, extra_defs=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'font-family="{MONO}">' + defs(w, h, moon_def(w) + extra_defs) + body + '</svg>')
+            f'font-family="{MONO}">' + CSS + defs(w, h, moon_def(w) + extra_defs) + body + '</svg>')
 
 
 def fmt_range(rng):
@@ -197,6 +217,8 @@ def card_profile(d):
     # avatar
     out.append('<circle cx="92" cy="96" r="47" fill="#0b1730" stroke="#818cf8" stroke-width="2"/>')
     out.append(f'<image href="data:image/png;base64,{d["avatar_b64"]}" x="50" y="54" width="84" height="84" clip-path="url(#av)"/>')
+    out.append('<path d="M92 49 A47 47 0 0 1 125.2 62.8" fill="none" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round" '
+               'style="transform-origin:92px 96px;animation:spin 6s linear infinite"/>')
     out.append(f'<text x="158" y="84" fill="{C["ink"]}" font-size="30" font-weight="700">{esc(name)}</text>')
     out.append(f'<text x="158" y="106" fill="{C["sky"]}" font-size="15">@{LOGIN}</text>')
     out.append(f'<text x="158" y="127" fill="#7b8aa3" font-size="12.5">Indonesia  ·  joined {joined}</text>')
@@ -206,16 +228,17 @@ def card_profile(d):
         f'<tspan fill="{C["amber"]}" font-weight="700">{len(d["repos"])}</tspan> repos'
         f'  ·  <tspan fill="{C["amber"]}" font-weight="700">{p["followers"]}</tspan> followers'
         f'  ·  <tspan fill="{C["amber"]}" font-weight="700">{d["stars"]}</tspan> stars</text>')
-    out.append(f'<text x="846" y="104" text-anchor="end" font-size="12" fill="{C["dim"]}">whoisr@localhost:~$</text>')
+    out.append(f'<text x="704" y="104" font-size="12" fill="{C["dim"]}">whoisr@localhost:~$</text>')
+    out.append(f'<rect x="846" y="92" width="6.5" height="12" fill="{C["sky"]}" opacity=".85" style="animation:blink 1s steps(1) infinite"/>')
     # tagline
     out.append(f'<text x="46" y="163" font-size="14" fill="{C["muted"]}">Building systems that are useful, understandable, maintainable.</text>')
     # focus chips
     chips = ["Software Engineering", "IT Governance", "Artificial Intelligence", "Automation"]
     cx = 46
-    for ch in chips:
+    for ci, ch in enumerate(chips):
         wch = len(ch) * 7.3 + 34
         out.append(f'<rect x="{cx:.1f}" y="180" width="{wch:.1f}" height="24" rx="12" fill="#0c1930" stroke="rgba(96,165,250,0.42)" stroke-width="1"/>')
-        out.append(f'<circle cx="{cx + 13:.1f}" cy="192" r="3" fill="{C["sky"]}"/>')
+        out.append(f'<circle cx="{cx + 13:.1f}" cy="192" r="3" fill="{C["sky"]}" style="animation:pulse 2.4s ease-in-out infinite;animation-delay:-{ci * 0.4:.1f}s"/>')
         out.append(f'<text x="{cx + 22:.1f}" y="196.5" font-size="12.5" fill="{C["body"]}">{esc(ch)}</text>')
         cx += wch + 9
     extra = '<clipPath id="av"><circle cx="92" cy="96" r="42"/></clipPath>'
@@ -228,6 +251,7 @@ def card_signal(d):
     out = [bg(W, H, moon=False)]
     out.append(skyline(W, H, 280))
     out.append(f'<text x="34" y="38" fill="{C["sky"]}" font-size="14" font-weight="600" letter-spacing="3">GITHUB SIGNAL</text>')
+    out.append(f'<circle cx="716" cy="33.5" r="3.4" fill="{C["green"]}" style="animation:pulse 1.8s ease-in-out infinite"/>')
     out.append(f'<text x="846" y="38" text-anchor="end" fill="{C["dim"]}" font-size="11.5">updated {d["today"].isoformat()}</text>')
     # big total
     out.append(f'<text x="34" y="92" fill="{C["ink"]}" font-size="46" font-weight="700">{d["total"]}</text>')
@@ -262,13 +286,19 @@ def card_signal(d):
                 continue
             n = days.get(day.isoformat(), 0)
             lvl = 0 if n == 0 else 1 if n <= 3 else 2 if n <= 8 else 3 if n <= 15 else 4
-            out.append(f'<rect x="{gx + w * pitch:.1f}" y="{gy + wd * pitch:.1f}" width="{cell}" height="{cell}" rx="2" fill="{levels[lvl]}"/>')
+            style = ""
+            if lvl > 0:
+                delay = -((w * 0.075 + wd * 0.05) % 3.8)
+                style = f' style="animation:hm 3.8s ease-in-out infinite;animation-delay:{delay:.2f}s"'
+            out.append(f'<rect x="{gx + w * pitch:.1f}" y="{gy + wd * pitch:.1f}" width="{cell}" height="{cell}" rx="2" fill="{levels[lvl]}"{style}/>')
     # legend
     lx = gx + 53 * pitch - 4 * 14 - 26
     out.append(f'<text x="{lx - 6}" y="{gy + 7 * pitch + 4}" text-anchor="end" font-size="9" fill="{C["dim"]}">less</text>')
     for i, col in enumerate(levels):
         out.append(f'<rect x="{lx + i * 14}" y="{gy + 7 * pitch - 5}" width="8" height="8" rx="2" fill="{col}"/>')
     out.append(f'<text x="{lx + 4 * 14 + 6}" y="{gy + 7 * pitch + 4}" font-size="9" fill="{C["dim"]}">more</text>')
+    # soft sweep across the heatmap box
+    out.append('<g clip-path="url(#hbox)"><rect x="300" y="52" width="92" height="104" fill="url(#sw)" style="animation:sweep 5.2s linear infinite"/></g>')
     # divider
     out.append(f'<line x1="34" y1="228" x2="846" y2="228" stroke="rgba(129,140,248,0.2)"/>')
     # mini stats row
@@ -281,7 +311,12 @@ def card_signal(d):
     for x, val, lbl, col in mins:
         out.append(f'<text x="{x}" y="256" fill="{col}" font-size="21" font-weight="700">{esc(val)}</text>')
         out.append(f'<text x="{x}" y="274" fill="#7b8aa3" font-size="11.5">{esc(lbl)}</text>')
-    return star_svg(W, H, "".join(out))
+    extra = ('<clipPath id="hbox"><rect x="312" y="52" width="557" height="103" rx="10"/></clipPath>'
+             '<linearGradient id="sw" x1="0" y1="0" x2="1" y2="0">'
+             '<stop offset="0" stop-color="#9ec5ff" stop-opacity="0"/>'
+             '<stop offset=".5" stop-color="#9ec5ff" stop-opacity=".16"/>'
+             '<stop offset="1" stop-color="#9ec5ff" stop-opacity="0"/></linearGradient>')
+    return star_svg(W, H, "".join(out), extra)
 
 
 # ---------- card 3: languages ----------
@@ -310,13 +345,21 @@ def card_langs(d):
     for i, (lang, b) in enumerate(top):
         pct = b / total * 100
         col = LANG_COLORS.get(lang, FALLBACK[i % len(FALLBACK)])
-        out.append(f'<circle cx="42" cy="{y - 4}" r="4.6" fill="{col}"/>')
+        out.append(f'<circle cx="42" cy="{y - 4}" r="4.6" fill="{col}" style="animation:pulse 2.8s ease-in-out infinite;animation-delay:-{i * 0.45:.2f}s"/>')
         out.append(f'<text x="56" y="{y}" fill="{C["body"]}" font-size="13.5" font-weight="600">{esc(lang)}</text>')
         out.append(f'<rect x="196" y="{y - 10}" width="520" height="8" rx="4" fill="#101a30"/>')
-        out.append(f'<rect x="196" y="{y - 10}" width="{max(6, 520 * pct / 100):.1f}" height="8" rx="4" fill="{col}"/>')
+        fw = max(6, 520 * pct / 100)
+        out.append(f'<rect x="196" y="{y - 10}" width="{fw:.1f}" height="8" rx="4" fill="{col}"/>')
+        out.append(f'<clipPath id="b{i}"><rect x="196" y="{y - 10}" width="{fw:.1f}" height="8" rx="4"/></clipPath>')
+        out.append(f'<rect x="196" y="{y - 10}" width="54" height="8" fill="url(#sh)" clip-path="url(#b{i})" '
+                   f'style="animation:shine 3.2s linear infinite;animation-delay:-{i * 0.45:.2f}s"/>')
         out.append(f'<text x="846" y="{y}" text-anchor="end" fill="{C["muted"]}" font-size="12.5">{pct:.0f}%</text>')
         y += 23
-    return star_svg(W, H, "".join(out))
+    extra = ('<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0">'
+             '<stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+             '<stop offset=".5" stop-color="#fff" stop-opacity=".38"/>'
+             '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>')
+    return star_svg(W, H, "".join(out), extra)
 
 
 def main():

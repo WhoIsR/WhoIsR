@@ -38,19 +38,13 @@
 
 ## About Me
 
-```text
-Name     : Radja
-Handle   : @WhoIsR
-Location : Indonesia
-
-Focus
-├── Software Engineering
-├── IT Governance
-├── Artificial Intelligence
-└── Automation
-```
-
-Interested in building systems that are useful, understandable, maintainable, and actually worth using.
+<p align="center">
+  <img
+    src="https://raw.githubusercontent.com/WhoIsR/WhoIsR/main/assets/stats/profile.svg"
+    width="100%"
+    alt="Radja (@WhoIsR), Indonesia — focus: Software Engineering, IT Governance, Artificial Intelligence, Automation. Building systems that are useful, understandable, maintainable."
+  />
+</p>
 
 ---
 
@@ -58,30 +52,17 @@ Interested in building systems that are useful, understandable, maintainable, an
 
 <p align="center">
   <img
-    height="180"
-    src="https://streak-stats.demolab.com?user=WhoIsR&theme=tokyonight&hide_border=true"
-    alt="GitHub streak"
-  />
-</p>
-
-<p align="center">
-  <img
+    src="https://raw.githubusercontent.com/WhoIsR/WhoIsR/main/assets/stats/signal.svg"
     width="100%"
-    src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=WhoIsR&theme=github_dark"
-    alt="GitHub profile details"
+    alt="GitHub Signal — total contributions, current and longest streak, 53-week contribution heatmap, repositories, followers, stars and best day"
   />
 </p>
 
 <p align="center">
   <img
-    height="170"
-    src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=WhoIsR&theme=github_dark"
-    alt="Repositories per language"
-  />
-  <img
-    height="170"
-    src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=WhoIsR&theme=github_dark"
-    alt="Most commit language"
+    src="https://raw.githubusercontent.com/WhoIsR/WhoIsR/main/assets/stats/langs.svg"
+    width="100%"
+    alt="Top languages by repository bytes"
   />
 </p>
 
